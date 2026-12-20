@@ -1,7 +1,4 @@
 import base64
-import hmac
-import re
-import time
 import json
 import os
 import secrets
@@ -71,22 +68,34 @@ def digest(email, role, code):
 
 
 def deliver(email, role, code):
-    key = os.environ.get('OTP_KEY', '').strip()
-    url = os.environ.get('OTP_SCRIPT_URL', '').strip()
-    if len(key) < 32 or not re.fullmatch(r'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec', url):
+    key = os.environ.get('MAILJET_API_KEY', '').strip()
+    secret = os.environ.get('MAILJET_SECRET_KEY', '').strip()
+    sender = os.environ.get('MAILJET_SENDER_EMAIL', '').strip()
+    if not (key and secret and sender):
         raise DeliveryUnavailable()
-    body = json.dumps(dict(email=email, role=role, code=code, issued=int(time.time())))
-    signature = base64.b64encode(hmac.digest(key.encode(), body.encode(), 'sha256')).decode()
-    payload = json.dumps(dict(body=body, signature=signature)).encode()
-    req = Request(url, data=payload, headers={'Content-Type': 'application/json'})
+    account = 'student' if role == 'STUDENT' else 'recruiter'
+    message = {
+        'From': {'Email': sender, 'Name': 'AITD Placement Portal'},
+        'To': [{'Email': email}],
+        'Subject': 'Verify your placement portal email',
+        'TextPart': (f'Your {account} registration code is {code}. It expires in five minutes. '
+                     'Enter it only on the AITD Placement Portal. Never share this code. '
+                     'If you did not request it, ignore this email.'),
+        'TrackOpens': 'disabled',
+        'TrackClicks': 'disabled',
+    }
+    auth = base64.b64encode(f'{key}:{secret}'.encode()).decode()
+    req = Request('https://api.mailjet.com/v3.1/send',
+                  data=json.dumps({'Messages': [message]}).encode(),
+                  headers={'Content-Type': 'application/json', 'Authorization': 'Basic ' + auth})
     try:
-        with urlopen(req, timeout=12) as response:
-            if response.status != 200 or json.load(response) != {'ok': True}:
+        with urlopen(req, timeout=10) as response:
+            result = json.load(response)['Messages'][0]
+            if (response.status != 200 or result['Status'] != 'success'
+                    or not result['To'][0]['MessageID']):
                 raise DeliveryUnavailable()
-    except (OSError, HTTPException, ValueError) as exc:
-        raise DeliveryUnavailable() from exc
-
-
+    except (OSError, HTTPException, ValueError, KeyError, IndexError, TypeError):
+        raise DeliveryUnavailable() from None
 
 
 class SendOTPView(APIView):
