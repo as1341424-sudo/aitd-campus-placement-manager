@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: aitd-placement-portal
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && cd frontend && npm ci --include=dev && npm run build && cd ../backend && python manage.py collectstatic --noinput
+    startCommand: cd backend && python manage.py migrate --noinput && python manage.py shell -c "exec(open('bootstrap.py').read())" && gunicorn campus_placement.wsgi:application --bind 0.0.0.0:$PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.11"
+      - key: NODE_VERSION
+        value: "24.13.1"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: aitd-portal-db
+          property: connectionString
+databases:
+  - name: aitd-portal-db
+    plan: free
+    ipAllowList: []
