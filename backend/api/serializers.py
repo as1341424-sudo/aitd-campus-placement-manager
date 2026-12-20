@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from django.contrib.auth.password_validation import validate_password
 from .models import (
-    User, PhoneOTP, Department, StudentProfile, StudentProject,
+    User, Department, StudentProfile, StudentProject,
     StudentCertification, StudentInternship, CompanyProfile,
     PlacementDrive, Application, Interview, Offer, Notification, Announcement
 )
@@ -10,62 +10,13 @@ from .models import (
 # ─────────────────────────────────────────────
 #  AUTH SERIALIZERS
 # ─────────────────────────────────────────────
-class RegisterSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True, validators=[validate_password])
-    password2 = serializers.CharField(write_only=True)
-    phone = serializers.CharField(required=False, allow_blank=True, max_length=15)
-    otp = serializers.CharField(required=False, allow_blank=True, write_only=True, max_length=6)
-
-    class Meta:
-        model = User
-        fields = ('email', 'first_name', 'last_name', 'role', 'phone', 'otp', 'password', 'password2')
-
-    def validate(self, attrs):
-        if attrs['password'] != attrs['password2']:
-            raise serializers.ValidationError({'password': 'Passwords do not match.'})
-
-        role = attrs.get('role', 'STUDENT')
-        if role not in ('STUDENT', 'COMPANY'):
-            raise serializers.ValidationError({'role': 'Public registration is only allowed for STUDENT or COMPANY accounts.'})
-        if role == 'STUDENT':
-            phone = attrs.get('phone', '').strip()
-            if not phone:
-                raise serializers.ValidationError({'phone': 'Mobile number is required for student registration.'})
-
-            clean_phone = ''.join(filter(str.isdigit, phone))
-            if len(clean_phone) < 10:
-                raise serializers.ValidationError({'phone': 'Please enter a valid 10-digit mobile number.'})
-
-            clean_phone = clean_phone[-10:]
-            otp = attrs.get('otp', '').strip()
-            if not otp:
-                raise serializers.ValidationError({'otp': '6-digit OTP is required to verify your mobile number.'})
-
-            otp_record = PhoneOTP.objects.filter(phone=clean_phone, otp=otp).order_by('-created_at').first()
-            if not otp_record:
-                raise serializers.ValidationError({'otp': 'Invalid OTP code. Please enter the correct 6-digit OTP.'})
-            if otp_record.is_expired():
-                raise serializers.ValidationError({'otp': 'OTP has expired. Please click "Send OTP" to request a new one.'})
-
-            otp_record.is_verified = True
-            otp_record.save()
-            attrs['phone'] = clean_phone
-
-        return attrs
-
-    def create(self, validated_data):
-        validated_data.pop('password2', None)
-        validated_data.pop('otp', None)
-        return User.objects.create_user(**validated_data)
-
-
 class UserSerializer(serializers.ModelSerializer):
     full_name = serializers.ReadOnlyField()
 
     class Meta:
         model = User
         fields = ('id', 'email', 'first_name', 'last_name', 'role', 'phone', 'full_name', 'profile_photo', 'date_joined')
-        read_only_fields = ('id', 'date_joined', 'role')
+        read_only_fields = ('id', 'date_joined', 'role', 'email')
 
 
 class ChangePasswordSerializer(serializers.Serializer):
@@ -162,6 +113,7 @@ class CompanyProfileSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CompanyProfile
+        read_only_fields = ("is_verified",)
         fields = '__all__'
 
     def get_total_drives(self, obj):

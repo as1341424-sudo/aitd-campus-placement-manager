@@ -54,7 +54,7 @@ export default function App() {
             <Route path="/recruiter/login" element={<Login initialRole="COMPANY" />} />
             <Route path="/recruiter-login" element={<Login initialRole="COMPANY" />} />
             <Route path="/company/login" element={<Login initialRole="COMPANY" />} />
-            <Route path="/register" element={<main className="p-12 text-center"><h1>Registration is temporarily closed</h1><p>Contact the placement office for access.</p><a href="/login">Sign in</a></main>} />
+            <Route path="/register" element={<Register />} />
             <Route path="/drives" element={<DrivesList />} />
             <Route path="/drives/:id" element={<DriveDetail />} />
 

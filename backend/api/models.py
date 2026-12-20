@@ -437,3 +437,12 @@ class Announcement(models.Model):
 
     def __str__(self):
         return self.title
+
+class RegistrationCode(models.Model):
+    email = models.EmailField(unique=True)
+    role = models.CharField(max_length=10)
+    digest = models.CharField(max_length=64)
+    sent_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    window_start = models.DateTimeField()
+    sends = models.PositiveSmallIntegerField(default=0)

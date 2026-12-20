@@ -1,4 +1,3 @@
-import random
 from rest_framework import generics, status, filters
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -11,12 +10,12 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from .models import (
-    User, PhoneOTP, Department, StudentProfile, StudentProject,
+    User, Department, StudentProfile, StudentProject,
     StudentCertification, StudentInternship, CompanyProfile,
     PlacementDrive, Application, Interview, Offer, Notification, Announcement
 )
 from .serializers import (
-    RegisterSerializer, UserSerializer, ChangePasswordSerializer,
+    UserSerializer, ChangePasswordSerializer,
     DepartmentSerializer, StudentProfileSerializer, StudentProfileUpdateSerializer,
     StudentListSerializer, StudentProjectSerializer, StudentCertificationSerializer,
     StudentInternshipSerializer, CompanyProfileSerializer, CompanyListSerializer,
@@ -31,101 +30,6 @@ from .permissions import IsAdminOrTPO, IsStudent, IsCompany, IsFaculty, IsAdminO
 # ─────────────────────────────────────────────
 #  AUTH VIEWS
 # ─────────────────────────────────────────────
-class RegisterView(generics.CreateAPIView):
-    queryset = User.objects.all()
-    serializer_class = RegisterSerializer
-    permission_classes = [AllowAny]
-
-    def create(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        user = serializer.save()
-        refresh = RefreshToken.for_user(user)
-        return Response({
-            'user': UserSerializer(user).data,
-            'access': str(refresh.access_token),
-            'refresh': str(refresh),
-        }, status=status.HTTP_201_CREATED)
-
-class SendOTPView(APIView):
-    permission_classes = [AllowAny]
-
-    def post(self, request):
-        phone = request.data.get('phone')
-        if not isinstance(phone, str):
-            return Response(
-                {'error': 'Please provide a valid 10-digit mobile number.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        phone = phone.strip()
-        clean_phone = ''.join(filter(str.isdigit, phone))
-        if len(clean_phone) < 10:
-            return Response(
-                {'error': 'Please provide a valid 10-digit mobile number.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        clean_phone = clean_phone[-10:]
-
-        if User.objects.filter(phone=clean_phone).exists() or StudentProfile.objects.filter(phone=clean_phone).exists():
-            return Response(
-                {'error': f'An account with mobile number +91 {clean_phone} already exists. Please Sign In.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        otp = f'{random.randint(100000, 999999)}'
-        PhoneOTP.objects.create(phone=clean_phone, otp=otp)
-
-        return Response({
-            'success': True,
-            'message': f'Verification OTP sent to +91 {clean_phone}',
-            'phone': clean_phone,
-            'otp': otp,
-        }, status=status.HTTP_200_OK)
-
-
-class VerifyOTPView(APIView):
-    permission_classes = [AllowAny]
-
-    def post(self, request):
-        phone = request.data.get('phone')
-        if not isinstance(phone, str):
-            return Response(
-                {'error': 'Please provide a valid 10-digit mobile number.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        phone = phone.strip()
-        otp = request.data.get('otp')
-        if not isinstance(otp, str):
-            return Response({'error': 'Please provide the 6-digit OTP.'}, status=status.HTTP_400_BAD_REQUEST)
-        otp = otp.strip()
-
-        clean_phone = ''.join(filter(str.isdigit, phone))
-        if len(clean_phone) < 10:
-            return Response({'error': 'Please provide a valid 10-digit mobile number.'}, status=status.HTTP_400_BAD_REQUEST)
-
-        clean_phone = clean_phone[-10:]
-
-        if not otp:
-            return Response({'error': 'Please provide the 6-digit OTP.'}, status=status.HTTP_400_BAD_REQUEST)
-
-        otp_record = PhoneOTP.objects.filter(phone=clean_phone, otp=otp).order_by('-created_at').first()
-        if not otp_record:
-            return Response({'error': 'Invalid OTP code. Please enter the correct 6-digit OTP.'}, status=status.HTTP_400_BAD_REQUEST)
-
-        if otp_record.is_expired():
-            return Response({'error': 'OTP has expired. Please request a new OTP.'}, status=status.HTTP_400_BAD_REQUEST)
-
-        otp_record.is_verified = True
-        otp_record.save()
-
-        return Response({
-            'success': True,
-            'verified': True,
-            'message': 'Mobile number verified successfully!'
-        }, status=status.HTTP_200_OK)
-
-
 class LoginView(APIView):
     permission_classes = [AllowAny]
 
@@ -200,7 +104,7 @@ class DepartmentDetailView(generics.RetrieveUpdateDestroyAPIView):
 #  STUDENT VIEWS
 # ─────────────────────────────────────────────
 class StudentProfileView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsStudent]
 
     def get(self, request):
         try:
@@ -359,7 +263,7 @@ class StudentDashboardView(APIView):
 #  COMPANY VIEWS
 # ─────────────────────────────────────────────
 class CompanyProfileView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCompany]
 
     def get(self, request):
         try:
