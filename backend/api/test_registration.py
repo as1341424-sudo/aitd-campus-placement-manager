@@ -87,3 +87,17 @@ class RegistrationTests(TestCase):
         self.assertFalse(RegistrationCode.objects.exists())
         self.assertEqual(self.send(role='ADMIN').status_code,400)
         self.assertEqual(self.send(email='abc').status_code,400)
+
+    def test_delivery_failure_during_resend_keeps_original_code(self):
+        code = self.issue()
+        row = RegistrationCode.objects.get()
+        row.sent_at -= timedelta(seconds=65)
+        row.save()
+        self.deliver.side_effect = DeliveryUnavailable()
+        self.assertEqual(self.send().status_code, 503)
+        self.assertEqual(self.register(otp=code).status_code, 201)
+
+    def test_cooldown_shared_across_roles_and_email_case(self):
+        self.issue()
+        self.assertEqual(self.send(email='TEST@example.org', role='COMPANY').status_code, 429)
+        self.deliver.assert_called_once()

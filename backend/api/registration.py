@@ -1,3 +1,7 @@
+import base64
+import hmac
+import re
+import time
 import json
 import os
 import secrets
@@ -67,27 +71,22 @@ def digest(email, role, code):
 
 
 def deliver(email, role, code):
-    key = os.environ.get('BREVO_API_KEY', '').strip()
-    sender = os.environ.get('BREVO_SENDER_EMAIL', '').strip()
-    if not key or not sender:
+    key = os.environ.get('OTP_KEY', '').strip()
+    url = os.environ.get('OTP_SCRIPT_URL', '').strip()
+    if len(key) < 32 or not re.fullmatch(r'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec', url):
         raise DeliveryUnavailable()
-    account = 'student' if role == 'STUDENT' else 'recruiter'
-    payload = {
-        'sender': {'name': 'AITD Placements', 'email': sender},
-        'to': [{'email': email}],
-        'subject': 'Verify your AITD placement portal email',
-        'textContent': (f'Your {account} registration code is {code}. It expires in 5 minutes. '
-                        'Enter it only on the AITD placement portal. Never share it. '
-                        'If you did not request this code, ignore this email.'),
-    }
-    req = Request('https://api.brevo.com/v3/smtp/email', data=json.dumps(payload).encode(),
-                  headers={'api-key': key, 'Content-Type': 'application/json', 'Accept': 'application/json'})
+    body = json.dumps(dict(email=email, role=role, code=code, issued=int(time.time())))
+    signature = base64.b64encode(hmac.digest(key.encode(), body.encode(), 'sha256')).decode()
+    payload = json.dumps(dict(body=body, signature=signature)).encode()
+    req = Request(url, data=payload, headers={'Content-Type': 'application/json'})
     try:
-        with urlopen(req, timeout=8) as response:
-            if response.status != 201 or not json.load(response).get('messageId'):
+        with urlopen(req, timeout=12) as response:
+            if response.status != 200 or json.load(response) != {'ok': True}:
                 raise DeliveryUnavailable()
     except (OSError, HTTPException, ValueError) as exc:
         raise DeliveryUnavailable() from exc
+
+
 
 
 class SendOTPView(APIView):
