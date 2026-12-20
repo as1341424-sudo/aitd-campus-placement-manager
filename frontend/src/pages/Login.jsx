@@ -200,11 +200,11 @@ export default function Login({ initialRole }) {
   return (
     <div className="max-w-4xl mx-auto my-6 px-2 sm:px-4 space-y-8 animate-fade-in">
       {/* ── Top Floating Status & Audio Controls ── */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 backdrop-blur-md rounded-2xl px-4 py-2.5 shadow-md">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800  rounded-2xl px-4 py-2.5 shadow-md">
         <div className="flex items-center gap-2 text-xs text-slate-300">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           <span className="font-semibold text-slate-200">AITD Placement Season 2026-27</span>
-          <span className="text-slate-500">•</span>
+          <span className="text-slate-300">•</span>
           <span className="text-indigo-400 font-mono text-[11px]">Recruiter ATS v3.4</span>
         </div>
 
@@ -213,7 +213,7 @@ export default function Login({ initialRole }) {
           <button
             type="button"
             onClick={() => setShowTpoHelp(!showTpoHelp)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-800 border border-slate-700 transition-all"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-800 border border-slate-700 transition-all"
           >
             <HelpCircle className="w-3.5 h-3.5 text-amber-400 shady-amber shady-icon" />
             <span>TPO Helpdesk</span>
@@ -223,7 +223,7 @@ export default function Login({ initialRole }) {
 
       {/* ── TPO Helpdesk Collapsible Drawer ── */}
       {showTpoHelp && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-indigo-500/30 space-y-3 animate-slide-up shadow-xl">
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-indigo-500/30 space-y-3 animate-slide-up shadow-sm">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-indigo-400 shady-icon" />
@@ -240,17 +240,17 @@ export default function Login({ initialRole }) {
             Need to onboard your organization, request custom slot interviews, or reset recruiter portal access? The AITD placement team is available 24/7 during campus drives.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs">
-            <div className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700">
+            <div className="p-2.5 rounded-xl bg-slate-800 border border-slate-700">
               <p className="text-slate-400 text-[10px] font-semibold">Placement Head</p>
               <p className="font-bold text-slate-200">Dr. Rajesh Kumar</p>
               <p className="text-[11px] text-indigo-400">Head, T&P Cell</p>
             </div>
-            <div className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700">
+            <div className="p-2.5 rounded-xl bg-slate-800 border border-slate-700">
               <p className="text-slate-400 text-[10px] font-semibold">Official Helpline</p>
               <p className="font-bold text-slate-200">+91-512-2583221</p>
               <p className="text-[11px] text-emerald-400">tpo@aitd.ac.in</p>
             </div>
-            <div className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700">
+            <div className="p-2.5 rounded-xl bg-slate-800 border border-slate-700">
               <p className="text-slate-400 text-[10px] font-semibold">Campus Location</p>
               <p className="font-bold text-slate-200">Admin Block, AITD</p>
               <p className="text-[11px] text-slate-400">Awadhpuri, Kanpur - 208024</p>
@@ -265,7 +265,7 @@ export default function Login({ initialRole }) {
         <div className="lg:col-span-7 space-y-6">
           {/* Header Brand */}
           <div className="flex items-center gap-3.5">
-            <div className="w-14 h-14 rounded-2xl bg-white p-1 border-2 border-indigo-500/40 shadow-xl shadow-indigo-500/20 flex-shrink-0 hover:scale-105 transition-transform flex items-center justify-center">
+            <div className="w-14 h-14 rounded-2xl bg-white p-1 border-2 border-indigo-500/40 shadow-sm shadow-indigo-500/20 flex-shrink-0 hover:scale-105 transition-transform flex items-center justify-center">
               <img
                 src="/aitd-logo.png"
                 alt="AITD Kanpur"
@@ -305,7 +305,7 @@ export default function Login({ initialRole }) {
               className={`flex items-center justify-center gap-2 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all ${
                 activeTab === 'RECRUITER'
                   ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-indigo-600/30 scale-[1.01]'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
               }`}
             >
               <Building2 className="w-4 h-4 shady-violet shady-icon" />
@@ -325,7 +325,7 @@ export default function Login({ initialRole }) {
               className={`flex items-center justify-center gap-2 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all ${
                 activeTab === 'COLLEGE'
                   ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-lg shadow-indigo-600/30 scale-[1.01]'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
               }`}
             >
               <GraduationCap className="w-4 h-4 shady-icon" />
@@ -336,7 +336,7 @@ export default function Login({ initialRole }) {
           {/* ── Recruiter Mode: 1-Click Fast Partner Recruiter Login ── */}
           {import.meta.env.DEV && 
           activeTab === 'RECRUITER' && (
-            <div className="p-4 rounded-2xl bg-slate-900/90 border border-violet-500/20 shadow-xl space-y-3">
+            <div className="p-4 rounded-2xl bg-slate-900 border border-violet-500/20 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-violet-400 shady-violet shady-icon animate-pulse" />
@@ -353,7 +353,7 @@ export default function Login({ initialRole }) {
                     key={rec.shortName}
                     type="button"
                     onClick={() => quickLogin(rec.email, 'company@123')}
-                    className="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/80 border border-slate-700/80 hover:border-violet-500/60 text-left transition-all group hover:scale-[1.02]"
+                    className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700/80 hover:border-violet-500/60 text-left transition-all group hover:scale-[1.02]"
                   >
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-xs font-black text-white group-hover:text-violet-300 transition-colors">
@@ -376,7 +376,7 @@ export default function Login({ initialRole }) {
 
           {/* ── College Mode: Quick Logins ── */}
           {import.meta.env.DEV && activeTab === 'COLLEGE' && (
-            <div className="p-4 rounded-2xl bg-slate-900/90 border border-indigo-500/20 shadow-xl space-y-3">
+            <div className="p-4 rounded-2xl bg-slate-900 border border-indigo-500/20 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-indigo-400 shady-icon" />
@@ -433,7 +433,7 @@ export default function Login({ initialRole }) {
           {/* ── Enterprise Login Form ── */}
           <form
             onSubmit={handleLoginSubmit}
-            className="p-6 sm:p-7 rounded-2xl bg-slate-900/95 border border-slate-800 shadow-2xl space-y-4 relative"
+            className="p-6 sm:p-7 rounded-2xl bg-slate-900 border border-slate-800 shadow-sm space-y-4 relative"
           >
             {/* Form Title & Corporate Badge */}
             <div className="flex items-center justify-between pb-1">
@@ -465,11 +465,11 @@ export default function Login({ initialRole }) {
                       : 'student.name@aitd.ac.in or tpo@aitd.ac.in'
                   }
                   required
-                  className="w-full pl-10 pr-4 py-3 bg-slate-800/90 border border-slate-700 rounded-xl text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500 transition-all font-medium"
+                  className="w-full pl-10 pr-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500 transition-all font-medium"
                 />
               </div>
               {activeTab === 'RECRUITER' && (
-                <p className="text-[10px] text-slate-500 mt-1">
+                <p className="text-[10px] text-slate-300 mt-1">
                   Tip: Use your official company recruitment email for automated applicant matching.
                 </p>
               )}
@@ -497,7 +497,7 @@ export default function Login({ initialRole }) {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
                   required
-                  className="w-full pl-10 pr-10 py-3 bg-slate-800/90 border border-slate-700 rounded-xl text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500 transition-all font-medium"
+                  className="w-full pl-10 pr-10 py-3 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500 transition-all font-medium"
                 />
                 <button
                   type="button"
@@ -546,7 +546,7 @@ export default function Login({ initialRole }) {
             <button
               type="submit"
               disabled={loading}
-              className={`w-full py-3.5 rounded-xl font-bold text-sm text-white shadow-xl transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2 ${
+              className={`w-full py-3.5 rounded-xl font-bold text-sm text-white shadow-sm transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2 ${
                 activeTab === 'RECRUITER'
                   ? 'bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 shadow-violet-600/30'
                   : 'bg-indigo-600 hover:bg-indigo-500 shadow-indigo-600/30'
@@ -569,7 +569,7 @@ export default function Login({ initialRole }) {
           </form>
 
           {/* New Recruiter / Register Footer CTA */}
-          <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div>
               <span className="text-slate-300 font-semibold">New Company or Recruiter? </span>
               <span className="text-slate-400">Join 50+ recruiting organizations.</span>
@@ -588,7 +588,7 @@ export default function Login({ initialRole }) {
         {/* Right Column: Industry Trust Metrics, Recruiter Highlights & Proof Points (5 cols) */}
         <div className="lg:col-span-5 space-y-5">
           {/* Live Placement Stats Banner */}
-          <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-b from-indigo-950/60 via-slate-900 to-slate-900 border border-indigo-500/20 shadow-xl space-y-4">
+          <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-b from-indigo-950 via-slate-900 to-slate-900 border border-indigo-500/20 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
                 <Briefcase className="w-3.5 h-3.5 shady-icon" />
@@ -609,7 +609,7 @@ export default function Login({ initialRole }) {
 
             {/* Metric Blocks */}
             <div className="grid grid-cols-2 gap-3 pt-2">
-              <div className="p-3 rounded-2xl bg-slate-800/80 border border-slate-700/80">
+              <div className="p-3 rounded-2xl bg-slate-800 border border-slate-700/80">
                 <div className="flex items-center gap-2 mb-1">
                   <Users className="w-4 h-4 text-indigo-400 shady-icon" />
                   <span className="text-[10px] text-slate-400 uppercase font-semibold">Eligible Talent</span>
@@ -618,7 +618,7 @@ export default function Login({ initialRole }) {
                 <p className="text-[10px] text-slate-400">Pre-screened Engineers</p>
               </div>
 
-              <div className="p-3 rounded-2xl bg-slate-800/80 border border-slate-700/80">
+              <div className="p-3 rounded-2xl bg-slate-800 border border-slate-700/80">
                 <div className="flex items-center gap-2 mb-1">
                   <Award className="w-4 h-4 text-emerald-400 shady-emerald shady-icon" />
                   <span className="text-[10px] text-slate-400 uppercase font-semibold">Highest Package</span>
@@ -627,7 +627,7 @@ export default function Login({ initialRole }) {
                 <p className="text-[10px] text-slate-400">Tier-1 Tech Offers</p>
               </div>
 
-              <div className="p-3 rounded-2xl bg-slate-800/80 border border-slate-700/80">
+              <div className="p-3 rounded-2xl bg-slate-800 border border-slate-700/80">
                 <div className="flex items-center gap-2 mb-1">
                   <TrendingUp className="w-4 h-4 text-violet-400 shady-violet shady-icon" />
                   <span className="text-[10px] text-slate-400 uppercase font-semibold">Placement Rate</span>
@@ -636,7 +636,7 @@ export default function Login({ initialRole }) {
                 <p className="text-[10px] text-slate-400">Consistent Track Record</p>
               </div>
 
-              <div className="p-3 rounded-2xl bg-slate-800/80 border border-slate-700/80">
+              <div className="p-3 rounded-2xl bg-slate-800 border border-slate-700/80">
                 <div className="flex items-center gap-2 mb-1">
                   <Layers className="w-4 h-4 text-cyan-400 shady-icon" />
                   <span className="text-[10px] text-slate-400 uppercase font-semibold">Diversity & Inclusion</span>
@@ -648,7 +648,7 @@ export default function Login({ initialRole }) {
           </div>
 
           {/* Recruiter Workflow Features */}
-          <div className="p-5 rounded-3xl bg-slate-900/90 border border-slate-800 space-y-3">
+          <div className="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-3">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-violet-400 shady-violet shady-icon" />
               Recruiter ATS Capabilities
@@ -677,12 +677,12 @@ export default function Login({ initialRole }) {
           </div>
 
           {/* Enterprise Compliance & Security Seals */}
-          <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 text-[11px] text-slate-400 space-y-2">
-            <div className="flex items-center gap-2 text-slate-300 font-semibold">
-              <ShieldCheck className="w-4 h-4 text-emerald-400 shady-emerald shady-icon" />
+          <div className="p-5 rounded-2xl bg-white border border-indigo-200 shadow-sm space-y-2">
+            <div className="flex items-center gap-2 text-slate-900 text-base font-semibold">
+              <ShieldCheck className="w-5 h-5 text-emerald-700 shrink-0" />
               <span>Enterprise Grade Security & Compliance</span>
             </div>
-            <p className="text-[10px] text-slate-500 leading-relaxed">
+            <p className="text-sm text-slate-700 leading-relaxed">
               Candidate data protected under 256-bit encryption. AICTE Code 166 verified portal. Dr. Ambedkar Institute of Technology for Divyangjan, Kanpur.
             </p>
           </div>
