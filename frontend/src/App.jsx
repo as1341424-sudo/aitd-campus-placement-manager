@@ -114,6 +114,7 @@ export default function App() {
                   { label: 'Login', to: '/login' },
                   { label: 'Register', to: '/register' },
                   { label: 'Placement Drives', to: '/drives' },
+                  { label: 'Privacy policy', to: '/privacy-policy.html' },
                 ].map((l) => (
                   <a key={l.label} href={l.to} className="text-[11px] text-slate-500 hover:text-indigo-400 transition-colors">{l.label}</a>
                 ))}

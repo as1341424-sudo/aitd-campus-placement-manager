@@ -112,6 +112,7 @@ export default function Register() {
           {wait ? 'Resend code in ' + wait + 's' : 'Resend code'}
         </button>}
       </form>
+      <p className="mt-4 text-center text-xs text-slate-600">Mailjet delivers verification emails. <a className="text-indigo-700 underline" href="/privacy-policy.html" target="_blank" rel="noopener noreferrer">Privacy policy</a></p>
       <p className="mt-6 text-center text-sm text-slate-600">Already registered? <Link className="font-semibold text-indigo-700" to={student ? '/login' : '/recruiter/login'}>Sign in</Link></p>
     </section>
   </div>
