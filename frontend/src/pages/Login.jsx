@@ -32,65 +32,6 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 
-// Verified Partner Recruiters for fast testing and industry demonstration
-const FEATURED_RECRUITERS = [
-  {
-    company: 'Tata Consultancy Services',
-    shortName: 'TCS',
-    email: 'hr@tataconsultancy.com',
-    fallbackEmail: 'hr@tataconsulta.com',
-    roleTag: 'Mass Hiring & Digital Cadre',
-    driveStatus: 'Campus Drive Active',
-    color: 'from-blue-600/20 to-indigo-600/20 border-blue-500/30 text-blue-300',
-    badgeColor: 'bg-blue-500/10 text-blue-400 border-blue-500/30'
-  },
-  {
-    company: 'Infosys Limited',
-    shortName: 'Infosys',
-    email: 'hr@infosys.com',
-    roleTag: 'Specialist Programmer (SP / DSE)',
-    driveStatus: 'ATS Shortlisting',
-    color: 'from-cyan-600/20 to-blue-600/20 border-cyan-500/30 text-cyan-300',
-    badgeColor: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30'
-  },
-  {
-    company: 'Amazon Development Center',
-    shortName: 'Amazon',
-    email: 'hr@amazon.com',
-    roleTag: 'Cloud Support & SDE Intern',
-    driveStatus: 'Top Offer ₹18 LPA',
-    color: 'from-amber-600/20 to-orange-600/20 border-amber-500/30 text-amber-300',
-    badgeColor: 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-  },
-  {
-    company: 'Wipro Technologies',
-    shortName: 'Wipro',
-    email: 'hr@wipro.com',
-    roleTag: 'Elite & Turbo Engineering',
-    driveStatus: 'Active Partner',
-    color: 'from-purple-600/20 to-indigo-600/20 border-purple-500/30 text-purple-300',
-    badgeColor: 'bg-purple-500/10 text-purple-400 border-purple-500/30'
-  },
-  {
-    company: 'Accenture Solutions',
-    shortName: 'Accenture',
-    email: 'hr@accenture.com',
-    roleTag: 'Strategy & Advanced Tech',
-    driveStatus: 'Placement Season 2026',
-    color: 'from-violet-600/20 to-pink-600/20 border-violet-500/30 text-violet-300',
-    badgeColor: 'bg-violet-500/10 text-violet-400 border-violet-500/30'
-  },
-  {
-    company: 'Capgemini India',
-    shortName: 'Capgemini',
-    email: 'hr@capgemini.com',
-    roleTag: 'Senior Analyst & Cloud',
-    driveStatus: 'Direct Interviews',
-    color: 'from-teal-600/20 to-emerald-600/20 border-teal-500/30 text-teal-300',
-    badgeColor: 'bg-teal-500/10 text-teal-400 border-teal-500/30'
-  }
-]
-
 export default function Login({ initialRole }) {
   const location = useLocation()
   const [searchParams] = useSearchParams()
@@ -106,7 +47,15 @@ export default function Login({ initialRole }) {
     searchParams.get('tab')?.toLowerCase() === 'recruiter'
 
   const [activeTab, setActiveTab] = useState(isRecruiterPath ? 'RECRUITER' : 'COLLEGE')
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(location.state?.email || '')
+  const dialog = React.useRef(null)
+  const [pendingEmail, setPendingEmail] = useState('')
+  const recruiter = activeTab === 'RECRUITER'
+  const registerPath = recruiter ? '/register?role=COMPANY' : '/register'
+  function requestRegistration(address) {
+    setPendingEmail(address)
+    dialog.current.showModal()
+  }
   const [password, setPassword] = useState('')
     const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(true)
@@ -116,7 +65,7 @@ export default function Login({ initialRole }) {
   const [corporateDomainDetected, setCorporateDomainDetected] = useState(false)
 
   // Listen to path changes or initialRole
-  useEffect(() => { setActiveTab(isRecruiterPath ? 'RECRUITER' : 'COLLEGE'); setEmail(''); setPassword('') }, [isRecruiterPath])
+  useEffect(() => { setActiveTab(isRecruiterPath ? 'RECRUITER' : 'COLLEGE'); setEmail(location.state?.email || ''); setPassword('') }, [isRecruiterPath, location.state])
   // Check email domain on change
   useEffect(() => {
     const norm = email.trim().toLowerCase()
@@ -134,10 +83,10 @@ export default function Login({ initialRole }) {
     toast(muted ? '🔇 Sound muted' : '🔊 Audio hover beeps enabled!', { duration: 1500 })
   }
 
-  const handleLoginSubmit = async (e, customEmail, customPass) => {
-    if (e) e.preventDefault()
-    const targetEmail = (customEmail !== undefined ? customEmail : email).trim().toLowerCase()
-    const targetPassword = customPass !== undefined ? customPass : password
+  const handleLoginSubmit = async e => {
+    e.preventDefault()
+    const targetEmail = email.trim().toLowerCase()
+    const targetPassword = password
 
     if (!targetEmail || !targetPassword) {
       toast.error('Please enter both work email and account password.')
@@ -146,20 +95,7 @@ export default function Login({ initialRole }) {
 
     setLoading(true)
     try {
-      let res
-      try {
-        res = await authAPI.login({ email: targetEmail, password: targetPassword })
-      } catch (firstErr) {
-        // Fallback for TCS alias hr@tataconsulta.com vs hr@tataconsultancy.com
-        if (targetEmail === 'hr@tataconsultancy.com') {
-          res = await authAPI.login({ email: 'hr@tataconsulta.com', password: targetPassword })
-        } else if (targetEmail === 'hr@tataconsulta.com') {
-          res = await authAPI.login({ email: 'hr@tataconsultancy.com', password: targetPassword })
-        } else {
-          throw firstErr
-        }
-      }
-
+      const res = await authAPI.login({ email: targetEmail, password: targetPassword })
       if ((activeTab === 'RECRUITER') !== (res.data.user.role === 'COMPANY')) { toast.error('Please use the other login for this account.'); return }
       playSuccessChime()
       login(res.data.user, res.data.access, res.data.refresh)
@@ -182,19 +118,15 @@ export default function Login({ initialRole }) {
           navigate('/')
       }
     } catch (err) {
+      if (err.response?.data?.code === 'registration_required') {
+        requestRegistration(targetEmail)
+        return
+      }
       const msg = err.response?.data?.error || 'Invalid credentials. Please verify your official email & password.'
       toast.error(msg)
     } finally {
       setLoading(false)
     }
-  }
-
-  // Quick 1-click login handler
-  const quickLogin = (roleEmail, rolePass) => {
-    playIconBeep(880)
-    setEmail(roleEmail)
-    setPassword(rolePass)
-    handleLoginSubmit(null, roleEmail, rolePass)
   }
 
   return (
@@ -333,102 +265,23 @@ export default function Login({ initialRole }) {
             </button>
           </div>
 
-          {/* ── Recruiter Mode: 1-Click Fast Partner Recruiter Login ── */}
-          {import.meta.env.DEV && 
-          activeTab === 'RECRUITER' && (
-            <div className="p-4 rounded-2xl bg-slate-900 border border-violet-500/20 shadow-sm space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-violet-400 shady-violet shady-icon animate-pulse" />
-                  <span className="text-xs font-bold text-violet-300 uppercase tracking-wider">
-                    ⚡ Fast 1-Click Recruiter Accounts
-                  </span>
-                </div>
-                <span className="text-[10px] text-slate-400 font-mono">Demo Corporate Partners</span>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {FEATURED_RECRUITERS.map((rec) => (
-                  <button
-                    key={rec.shortName}
-                    type="button"
-                    onClick={() => quickLogin(rec.email, 'company@123')}
-                    className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700/80 hover:border-violet-500/60 text-left transition-all group hover:scale-[1.02]"
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-black text-white group-hover:text-violet-300 transition-colors">
-                        {rec.shortName}
-                      </span>
-                      <Building2 className="w-3.5 h-3.5 text-violet-400 shady-violet shady-icon" />
-                    </div>
-                    <p className="text-[10px] text-slate-400 truncate">{rec.email}</p>
-                    <div className="mt-1 flex items-center justify-between">
-                      <span className="text-[9px] text-violet-400 font-mono">company@123</span>
-                      <span className="text-[8px] px-1 py-0.2 rounded bg-violet-500/20 text-violet-300 font-semibold truncate max-w-[65px]">
-                        Active
-                      </span>
-                    </div>
-                  </button>
-                ))}
-              </div>
+          <dialog ref={dialog} aria-labelledby="register-heading"
+            className="fixed inset-0 m-auto w-96 max-w-[92vw] rounded-2xl bg-white p-6 text-slate-900 shadow-xl backdrop:bg-slate-950/60">
+            <h2 id="register-heading" className="text-xl font-bold">Please register</h2>
+            <p className="my-4 text-sm text-slate-700">Verify your {recruiter ? 'work' : 'student'} email with a one-time code before signing in.</p>
+            <div className="flex justify-end gap-4 text-sm font-semibold">
+              <button type="button" onClick={() => dialog.current.close()}>Cancel</button>
+              <Link to={registerPath} state={{email: pendingEmail}} className="rounded-xl bg-indigo-700 px-4 py-3 text-white">
+                Register as {recruiter ? 'recruiter' : 'student'}
+              </Link>
             </div>
-          )}
-
-          {/* ── College Mode: Quick Logins ── */}
-          {import.meta.env.DEV && activeTab === 'COLLEGE' && (
-            <div className="p-4 rounded-2xl bg-slate-900 border border-indigo-500/20 shadow-sm space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-indigo-400 shady-icon" />
-                  <span className="text-xs font-bold text-indigo-300 uppercase tracking-wider">
-                    ⚡ Fast College Accounts
-                  </span>
-                </div>
-                <span className="text-[10px] text-slate-400 font-mono">Official AITD IDs</span>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => quickLogin('tpo@aitd.ac.in', 'admin@aitd123')}
-                  className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700/80 text-left transition-all group hover:border-indigo-500/50"
-                >
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-indigo-400 shady-icon" />
-                    <span className="text-xs font-bold text-white">TPO Admin</span>
-                  </div>
-                  <p className="text-[10px] text-slate-400 truncate">tpo@aitd.ac.in</p>
-                  <p className="text-[9px] text-indigo-400 font-mono mt-0.5">admin@aitd123</p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => quickLogin('aarav.sharma1@aitd.ac.in', 'student@123')}
-                  className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700/80 text-left transition-all group hover:border-emerald-500/50"
-                >
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <User className="w-3.5 h-3.5 text-emerald-400 shady-emerald shady-icon" />
-                    <span className="text-xs font-bold text-white">Student</span>
-                  </div>
-                  <p className="text-[10px] text-slate-400 truncate">aarav.sharma1</p>
-                  <p className="text-[9px] text-emerald-400 font-mono mt-0.5">student@123</p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => quickLogin('hod.cse@aitd.ac.in', 'faculty@aitd123')}
-                  className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700/80 text-left transition-all group hover:border-amber-500/50"
-                >
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <GraduationCap className="w-3.5 h-3.5 text-amber-400 shady-amber shady-icon" />
-                    <span className="text-xs font-bold text-white">HOD Faculty</span>
-                  </div>
-                  <p className="text-[10px] text-slate-400 truncate">hod.cse@aitd</p>
-                  <p className="text-[9px] text-amber-400 font-mono mt-0.5">faculty@aitd123</p>
-                </button>
-              </div>
-            </div>
-          )}
+          </dialog>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-white p-4 text-sm text-slate-800">
+            <span>First time here? Verify your email and create a password.</span>
+            <Link to={registerPath} state={{email}} className="font-bold text-indigo-700 underline">
+              Register as {recruiter ? 'recruiter' : 'student'}
+            </Link>
+          </div>
 
           {/* ── Enterprise Login Form ── */}
           <form
@@ -456,7 +309,7 @@ export default function Login({ initialRole }) {
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 shady-icon pointer-events-auto" />
                 <input
-                  type="email"
+                  type="email" autoComplete="username"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={
@@ -479,20 +332,18 @@ export default function Login({ initialRole }) {
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="block text-xs font-semibold text-slate-300">
-                  {activeTab === 'RECRUITER' ? 'Portal Security Key / Password' : 'Password'}
+                  Password
                 </label>
-                <button
-                  type="button"
-                  onClick={() => setShowTpoHelp(true)}
-                  className="text-[11px] text-indigo-400 hover:text-indigo-300 transition-colors"
-                >
+                <Link to={recruiter ? '/forgot-password?role=COMPANY' : '/forgot-password'}
+                  state={{email}} className="text-sm font-semibold text-indigo-300 hover:underline">
                   Forgot password?
-                </button>
+                </Link>
               </div>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 shady-icon pointer-events-auto" />
                 <input
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
@@ -526,20 +377,6 @@ export default function Login({ initialRole }) {
                 <span>Remember this corporate device</span>
               </label>
 
-              {import.meta.env.DEV && activeTab === 'RECRUITER' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    playIconBeep(1100)
-                    toast.success('Corporate Single Sign-On (Okta / Azure AD SAML) integrated! Signing you in...')
-                    quickLogin('hr@tataconsultancy.com', 'company@123')
-                  }}
-                  className="text-violet-400 hover:text-violet-300 flex items-center gap-1 font-semibold hover:underline"
-                >
-                  <Cpu className="w-3.5 h-3.5 shady-violet shady-icon" />
-                  <span>Company SSO Login</span>
-                </button>
-              )}
             </div>
 
             {/* Main Submit Action */}
@@ -555,7 +392,7 @@ export default function Login({ initialRole }) {
               {loading ? (
                 <>
                   <div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                  <span>Authenticating Recruiter Credentials...</span>
+                  <span>Signing in…</span>
                 </>
               ) : (
                 <>
@@ -568,21 +405,6 @@ export default function Login({ initialRole }) {
             </button>
           </form>
 
-          {/* New Recruiter / Register Footer CTA */}
-          <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div>
-              <span className="text-slate-300 font-semibold">New Company or Recruiter? </span>
-              <span className="text-slate-400">Join 50+ recruiting organizations.</span>
-            </div>
-            <Link
-              to="/register?role=COMPANY"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-bold text-violet-300 bg-violet-500/10 border border-violet-500/30 hover:bg-violet-500/20 transition-all"
-            >
-              <Building2 className="w-3.5 h-3.5 shady-violet shady-icon" />
-              <span>Register Your Enterprise</span>
-              <ChevronRight className="w-3.5 h-3.5 shady-icon" />
-            </Link>
-          </div>
         </div>
 
         {/* Right Column: Industry Trust Metrics, Recruiter Highlights & Proof Points (5 cols) */}

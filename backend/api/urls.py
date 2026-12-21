@@ -4,6 +4,8 @@ from . import views, registration, data_export
 
 urlpatterns = [
     path('admin/data-export/', data_export.DataExport.as_view()),
+    path('auth/forgot-password/', registration.SendResetCode.as_view()),
+    path('auth/reset-password/', registration.ResetPassword.as_view()),
     path('auth/send-otp/', registration.SendOTPView.as_view()),
     path('auth/register/', registration.RegisterView.as_view()),
     # ── Auth ──────────────────────────────────────────────────────

@@ -17,7 +17,7 @@ api.interceptors.response.use(
   (res) => res,
   async (err) => {
     const original = err.config
-    if (err.response?.status === 401 && !original._retry) {
+    if (err.response?.status === 401 && original.url !== '/auth/login/' && !original._retry) {
       original._retry = true
       try {
         const refresh = localStorage.getItem('refresh_token')
@@ -38,6 +38,8 @@ api.interceptors.response.use(
 export const authAPI = {
   login: (data) => api.post('/auth/login/', data),
   register: (data) => api.post('/auth/register/', data),
+  requestReset: (data) => api.post('/auth/forgot-password/', data),
+  resetPassword: (data) => api.post('/auth/reset-password/', data),
   sendOTP: (data) => api.post('/auth/send-otp/', data),
   me: () => api.get('/auth/me/'),
   changePassword: (data) => api.post('/auth/change-password/', data),

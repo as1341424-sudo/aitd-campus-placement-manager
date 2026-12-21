@@ -43,11 +43,12 @@ class RegistrationTests(TestCase):
         self.assertFalse(User.objects.exists())
         response = self.register(otp=code)
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(response.data['user']['role'], 'STUDENT')
+        self.assertNotIn('access', response.data)
+        self.assertTrue(User.objects.get().registration_verified_at)
         self.assertEqual(User.objects.get().email, 'test@example.org')
         self.assertFalse(RegistrationCode.objects.exists())
         self.assertEqual(self.register(otp=code).status_code, 400)
-        self.assertEqual(self.send().status_code, 200)
+        self.assertEqual(self.send().status_code, 409)
         self.deliver.assert_called_once()
 
     def test_recruiter(self):
@@ -57,6 +58,8 @@ class RegistrationTests(TestCase):
         self.assertEqual(self.register(otp=code, company_name='').status_code, 400)
         response = self.register(otp=code)
         self.assertEqual(response.status_code, 201)
+        self.assertNotIn('access', response.data)
+        response = self.login()
         self.assertEqual(response.data['user']['role'], 'COMPANY')
         self.assertFalse(CompanyProfile.objects.get().is_verified)
         self.client.credentials(HTTP_AUTHORIZATION='Bearer '+response.data['access'])
@@ -101,3 +104,48 @@ class RegistrationTests(TestCase):
         self.issue()
         self.assertEqual(self.send(email='TEST@example.org', role='COMPANY').status_code, 429)
         self.deliver.assert_called_once()
+
+    def login(self):
+        return self.client.post('/api/auth/login/', dict(email=self.identity['email'],
+                                password=self.form['password']), format='json')
+
+    def test_imported_contact(self):
+        user = User.objects.create_user(email=self.identity['email'], role='STUDENT',
+                                        phone='1234567890')
+        self.assertEqual(self.login().data['code'], 'registration_required')
+        self.assertEqual(self.send(role='COMPANY').status_code, 409)
+        self.deliver.assert_not_called()
+        code = self.issue()
+        self.assertEqual(self.login().status_code, 403)
+        self.assertEqual(self.register(otp=code, phone='', last_name='').status_code, 201)
+        self.assertEqual(User.objects.get().phone, '1234567890')
+        result = self.login()
+        self.assertEqual(result.data['user']['id'], user.id)
+        self.assertEqual(self.client.post('/api/auth/refresh/', {'refresh':result.data['refresh']}).status_code, 200)
+
+    def test_existing_company(self):
+        self.identity['role'] = 'COMPANY'
+        self.assertEqual(self.login().data['code'], 'registration_required')
+        user = User.objects.create_user(**self.identity, password=self.form['password'])
+        self.assertEqual(self.login().status_code, 403)
+        code = self.issue()
+        self.assertEqual(self.register(otp=code).status_code, 400)
+        self.assertEqual(self.register(otp=code, current_password=self.form['password']).status_code, 201)
+        self.assertEqual(self.login().data['user']['id'], user.id)
+
+    def test_old_session_rejected(self):
+        from rest_framework_simplejwt.tokens import RefreshToken
+        user = User.objects.create_user(**self.identity)
+        old = RefreshToken.for_user(user)
+        self.assertEqual(self.client.post('/api/auth/refresh/', {'refresh':str(old)}).status_code, 401)
+        self.client.credentials(HTTP_AUTHORIZATION='Bearer '+str(old.access_token))
+        self.assertEqual(self.client.get('/api/auth/me/').status_code, 401)
+
+    def test_password_required_for_both_roles(self):
+        for role in ('STUDENT', 'COMPANY'):
+            self.identity.update(role=role, email=role.lower()+'@example.org')
+            code = self.issue()
+            for password in ('', '        ', 'short'):
+                self.assertEqual(self.register(otp=code, password=password, password2=password).status_code, 400)
+            self.assertFalse(User.objects.exists())
+            RegistrationCode.objects.all().delete()

@@ -2,7 +2,7 @@ from rest_framework import generics, status, filters
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
-from rest_framework_simplejwt.tokens import RefreshToken
+from .authentication import registration_required, session_tokens
 from django.contrib.auth import authenticate
 from django.db.models import Q, Avg, Max, Count
 from django.shortcuts import get_object_or_404
@@ -31,6 +31,7 @@ from .permissions import IsAdminOrTPO, IsStudent, IsCompany, IsFaculty, IsAdminO
 #  AUTH VIEWS
 # ─────────────────────────────────────────────
 class LoginView(APIView):
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -38,23 +39,14 @@ class LoginView(APIView):
             return Response({'error': 'Email and password are required.'}, status=status.HTTP_400_BAD_REQUEST)
         email = (request.data.get('email') or '').strip().lower()
         password = request.data.get('password') or ''
-        user = authenticate(request, email=email, password=password)
-        if not user:
-            # Look up email case-insensitively; passwords remain case-sensitive.
-            try:
-                db_user = User.objects.get(email__iexact=email)
-                user = authenticate(request, email=db_user.email, password=password)
-            except (User.DoesNotExist, User.MultipleObjectsReturned):
-                pass
+        accounts = list(User.objects.filter(email__iexact=email)[:2])
+        if not accounts or (len(accounts) == 1 and accounts[0].needs_registration):
+            return Response(registration_required(), status=403)
+        user = authenticate(request, email=accounts[0].email, password=password) if len(accounts) == 1 else None
         if user:
             if not user.is_active:
                 return Response({'error': 'Account is disabled.'}, status=status.HTTP_403_FORBIDDEN)
-            refresh = RefreshToken.for_user(user)
-            return Response({
-                'user': UserSerializer(user).data,
-                'access': str(refresh.access_token),
-                'refresh': str(refresh),
-            })
+            return Response({'user': UserSerializer(user).data, **session_tokens(user)})
         return Response({'error': 'Invalid email or password.'}, status=status.HTTP_401_UNAUTHORIZED)
 
 

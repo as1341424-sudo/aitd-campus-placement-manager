@@ -54,7 +54,8 @@ export default function App() {
             <Route path="/recruiter/login" element={<Login initialRole="COMPANY" />} />
             <Route path="/recruiter-login" element={<Login initialRole="COMPANY" />} />
             <Route path="/company/login" element={<Login initialRole="COMPANY" />} />
-            <Route path="/register" element={<Register />} />
+            <Route path="/register" element={<Register key="signup" />} />
+            <Route path="/forgot-password" element={<Register key="recovery" recovery />} />
             <Route path="/drives" element={<DrivesList />} />
             <Route path="/drives/:id" element={<DriveDetail />} />
 

@@ -23,7 +23,7 @@ class TransportTests(SimpleTestCase):
 
     @patch('api.registration.urlopen')
     def test_both_roles(self, send):
-        for role, label in [('COMPANY','recruiter'),('STUDENT','student')]:
+        for role, label in [('COMPANY','recruiter'),('STUDENT','student'),('RESET','password reset')]:
             send.return_value = BytesIO(b'{"Messages":[{"Status":"success","To":[{"MessageID":123}]}]}')
             send.return_value.status = 200
             deliver('person@example.org', role, '012345')

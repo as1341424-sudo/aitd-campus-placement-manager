@@ -32,6 +32,12 @@ class User(AbstractBaseUser, PermissionsMixin):
     last_name = models.CharField(max_length=100)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='STUDENT')
     phone = models.CharField(max_length=15, blank=True, default='')
+    registration_verified_at = models.DateTimeField(null=True, blank=True)
+
+    @property
+    def needs_registration(self):
+        return self.role in ('STUDENT', 'COMPANY') and not self.registration_verified_at
+
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     date_joined = models.DateTimeField(default=timezone.now)
