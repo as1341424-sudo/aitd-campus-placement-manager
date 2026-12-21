@@ -1,8 +1,9 @@
 from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
-from . import views, registration
+from . import views, registration, data_export
 
 urlpatterns = [
+    path('admin/data-export/', data_export.DataExport.as_view()),
     path('auth/send-otp/', registration.SendOTPView.as_view()),
     path('auth/register/', registration.RegisterView.as_view()),
     # ── Auth ──────────────────────────────────────────────────────
@@ -71,3 +72,4 @@ urlpatterns = [
     path('analytics/faculty/', views.FacultyAnalyticsView.as_view(), name='faculty_analytics'),
     path('analytics/placement-trends/', views.PlacementTrendsView.as_view(), name='placement_trends'),
 ]
+
