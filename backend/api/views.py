@@ -430,6 +430,8 @@ class DriveEligibleStudentsView(APIView):
             batch_year=drive.target_batch_year,
             placement_status='ACTIVE'
         ).select_related('user', 'department')
+        if request.user.role == 'COMPANY':
+            students = students.filter(applications__drive=drive, user__registration_verified_at__isnull=False)
         eligible = [s for s in students if drive.check_eligibility(s)[0]]
         return Response({
             'total_eligible': len(eligible),
@@ -459,7 +461,7 @@ class CheckEligibilityView(APIView):
 # ─────────────────────────────────────────────
 #  APPLICATION VIEWS
 # ─────────────────────────────────────────────
-class ApplicationListView(generics.ListAPIView):
+class ApplicationAccess:
     serializer_class = ApplicationSerializer
     permission_classes = [IsAuthenticated]
 
@@ -470,6 +472,10 @@ class ApplicationListView(generics.ListAPIView):
         if user.role == 'COMPANY':
             return Application.objects.filter(drive__company__user=user).select_related('student', 'drive', 'drive__company')
         return Application.objects.all().select_related('student', 'drive', 'drive__company')
+
+
+class ApplicationListView(ApplicationAccess, generics.ListAPIView):
+    pass
 
 
 class ApplyView(APIView):
@@ -514,10 +520,8 @@ class ApplyView(APIView):
         return Response(ApplicationSerializer(app).data, status=201)
 
 
-class ApplicationDetailView(generics.RetrieveAPIView):
-    queryset = Application.objects.all()
-    serializer_class = ApplicationSerializer
-    permission_classes = [IsAuthenticated]
+class ApplicationDetailView(ApplicationAccess, generics.RetrieveAPIView):
+    pass
 
 
 class ApplicationStatusUpdateView(APIView):

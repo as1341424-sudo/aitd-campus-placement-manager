@@ -195,13 +195,20 @@ class ApplicationStatusUpdateSerializer(serializers.ModelSerializer):
 # ─────────────────────────────────────────────
 #  INTERVIEW & OFFER
 # ─────────────────────────────────────────────
-class InterviewSerializer(serializers.ModelSerializer):
+class ApplicationBoundSerializer(serializers.ModelSerializer):
+    def validate_application(self, application):
+        if self.instance and self.instance.application_id != application.pk:
+            raise serializers.ValidationError('The linked application cannot be changed.')
+        return application
+
+
+class InterviewSerializer(ApplicationBoundSerializer):
     class Meta:
         model = Interview
         fields = '__all__'
 
 
-class OfferSerializer(serializers.ModelSerializer):
+class OfferSerializer(ApplicationBoundSerializer):
     student_name = serializers.CharField(source='application.student.user.full_name', read_only=True)
     company_name = serializers.CharField(source='application.drive.company.company_name', read_only=True)
 
